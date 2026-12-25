@@ -1,0 +1,44 @@
+# A dotfiles repository of your own that includes the coding-agents sample three
+# times, each with a different source for its data and its own directory, so the
+# results can be compared side by side.
+
+[vars]
+# Every inclusion can read this repository's variables, this one included. Keep
+# private values out of them.
+SAMPLE_URL = "https://github.com/batfiles-samples/coding-agents.git"
+
+# This repository's own list. An inclusion sees it only where `pass-data` names
+# it, and then with this machine's data.toml applied.
+[data.models]
+best = ["team-model-large"]
+worst = ["team-model-small"]
+
+[remotes.coding-agents]
+type = "git"
+url = "${SAMPLE_URL}"
+# The sample ends with a `run` action, which an included repository may only use
+# with permission.
+allow-commands = true
+
+# Its own defaults: the lists in the sample's manifest.
+[[actions]]
+type = "include-remote"
+id = "defaults"
+remote = "coding-agents"
+vars = { AGENT_DIR = "~/.config/coding-agents-demo/defaults" }
+
+# Values written here, which replace the sample's whole `models` table.
+[[actions]]
+type = "include-remote"
+id = "literal"
+remote = "coding-agents"
+vars = { AGENT_DIR = "~/.config/coding-agents-demo/literal" }
+data = { models = { best = ["model-x"], worst = ["model-y"] } }
+
+# This repository's `models`, or this machine's if data.toml replaces it.
+[[actions]]
+type = "include-remote"
+id = "passed"
+remote = "coding-agents"
+vars = { AGENT_DIR = "~/.config/coding-agents-demo/passed" }
+pass-data = ["models"]

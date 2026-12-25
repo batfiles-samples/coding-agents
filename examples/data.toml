@@ -1,0 +1,5 @@
+# Machine-local data: copy this beside vars.toml, as data.toml.
+#
+# There is no [data] header. This replaces the manifest's whole `models` table,
+# so on this machine `best` holds one model and `worst` does not exist.
+models.best = ["model-a"]

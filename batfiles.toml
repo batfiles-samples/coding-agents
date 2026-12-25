@@ -1,0 +1,58 @@
+# Keep one list of coding models in step across two files:
+#
+#   models.conf    generated whole from a template; nobody edits it
+#   settings.json  the agent's own file; only its list of models is managed
+#
+# Everything installs under ~/.config/coding-agents-demo, a directory no real
+# program reads. README.md has a trial that leaves even that alone.
+
+[vars]
+# Where the agent keeps its files. An inclusion or a machine can point this
+# somewhere else.
+AGENT_DIR = "~/.config/coding-agents-demo"
+
+# Which of the lists below this machine offers. The first case that matches
+# decides; replace the condition with whatever separates your machines.
+#
+# The names are uppercase so that BATFILES_VAR_MODEL_PROFILE also works on
+# Windows, where environment names are.
+[vars.MODEL_PROFILE]
+cases = [
+  { when = "facts.arch == 'aarch64'", value = "worst" },
+  { value = "best" },
+]
+
+# The model IDs, written once. Data keeps its types, so each profile is a list.
+# It is also literal: "${MODEL_PROFILE}" in here would be that text.
+[data.models]
+best = ["model-a", "model-b", "model-c"]
+worst = ["model-d"]
+
+# The whole file. "always" compares it on every sync and replaces it if it
+# differs, so a local edit is backed up and undone. Without the trigger it would
+# be written once and then left to you.
+[[actions]]
+type = "template"
+id = "agent-models"
+source = "agent/models.conf.tmpl"
+dest = "${AGENT_DIR}/models.conf"
+trigger = "always"
+
+# One setting. "always" is this action's default. The model the agent used last,
+# the directories you trusted, and anything else in the file are left alone.
+[[actions]]
+type = "edit-config"
+id = "agent-settings"
+dest = "${AGENT_DIR}/settings.json"
+
+[[actions.values]]
+path = ["provider", "availableModels"]
+expression = "data.models[MODEL_PROFILE]"
+
+# Runs until it has succeeded once, and after that only when either file
+# changed. Put your agent's reload command here.
+[[actions]]
+type = "run"
+id = "agent-reload"
+command = "echo The model list changed. Restart the agent."
+trigger = { after = ["agent-models", "agent-settings"] }

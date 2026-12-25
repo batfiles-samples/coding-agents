@@ -1,0 +1,10 @@
+{
+  "lastUsedModel": "model-b",
+  "trustedDirectories": [
+    "/path/to/your/project"
+  ],
+  "provider": {
+    "name": "example",
+    "availableModels": ["model-a"]
+  }
+}
