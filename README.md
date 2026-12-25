@@ -15,8 +15,7 @@ up, so nothing here changes a real program's configuration.
 
 ## Before you start
 
-- batfiles 0.3.0 or later; check with `batfiles version`. Until 0.3.0 is
-  released, build it from source.
+- [batfiles](https://github.com/abatkin/batfiles#installing) on your `PATH`.
 - Git, and `diff` for one of the steps. The commands below are for a POSIX shell
   on Linux or macOS. The manifest itself also works on Windows.
 
