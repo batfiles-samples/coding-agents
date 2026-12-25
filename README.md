@@ -211,7 +211,9 @@ unset demo agent BATFILES_DIR BATFILES_HOME BATFILES_CONFIG_DIR BATFILES_CACHE_D
 - Close the agent before you sync if it rewrites its settings while running.
 - If its `.json` file has comments or trailing commas, add `format = "jsonc"` to
   the `edit-config` action.
-- Add `mode = "0600"` to the template if the generated file is private.
+- Add `mode = "0600"` to the template if the generated file is private. If the
+  file already exists, run `chmod 600` on it first. Otherwise the sync that sets
+  the mode leaves a backup with the old permissions.
   `edit-config` keeps the permissions a file has, so create a private settings
   file yourself first, containing `{}`.
 - Backups are whole copies of a file, secrets included, and batfiles never
