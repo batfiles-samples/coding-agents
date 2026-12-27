@@ -1,7 +1,7 @@
 name: Check
 
-# Runs the README's walkthrough. The schedule is what notices a batfiles change
-# that makes this sample out of date.
+# Runs the README's walkthrough with the latest batfiles release. The schedule
+# is what notices a release that makes this sample out of date.
 on:
   push:
     branches: [main]
@@ -22,24 +22,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # This sample needs batfiles 0.3.0. Once that is released, replace the
-      # next four steps with the installer, as simple-dotfiles does:
-      #   curl -fsSL https://batfiles.dev/install.sh | sh
-      #   echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: abatkin/batfiles
-          ref: main
-          path: target/batfiles
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: target/batfiles
-      # Run there, so that rustup uses the toolchain batfiles pins.
-      - name: Build batfiles
-        working-directory: target/batfiles
-        run: cargo build --locked
-      - name: Add batfiles to PATH
-        run: echo "$GITHUB_WORKSPACE/target/batfiles/target/debug" >> "$GITHUB_PATH"
-
+      - name: Install batfiles
+        run: |
+          curl -fsSL https://batfiles.dev/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: tests/trial.sh
